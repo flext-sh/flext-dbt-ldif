@@ -16,15 +16,10 @@ if TYPE_CHECKING:
     from flext_dbt_ldif._models.dbt import FlextDbtLdifModelsDbt
 
 
-__all__: tuple[str, ...] = ("FlextDbtLdifModelsBase", "FlextDbtLdifModelsDbt")
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextDbtLdifModelsBase": ".base",
+    "FlextDbtLdifModelsDbt": ".dbt",
+}
+__all__ = ("FlextDbtLdifModelsBase", "FlextDbtLdifModelsDbt")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextDbtLdifModelsBase": ".base", "FlextDbtLdifModelsDbt": ".dbt"},
-    public_exports=__all__,
-    deferred_members=(
-        "FlextDbtLdifModelsBase",
-        "FlextDbtLdifModelsDbt",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

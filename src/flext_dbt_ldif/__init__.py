@@ -41,7 +41,43 @@ if TYPE_CHECKING:
     from flext_dbt_ldif.utilities import FlextDbtLdifUtilities, u
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextDbtLdif": ".api",
+    "FlextDbtLdifConfig": "._config",
+    "FlextDbtLdifConstants": ".constants",
+    "FlextDbtLdifConstantsBase": ".constants",
+    "FlextDbtLdifModels": ".models",
+    "FlextDbtLdifProtocols": ".protocols",
+    "FlextDbtLdifServiceBase": ".base",
+    "FlextDbtLdifSettings": "._settings",
+    "FlextDbtLdifTypes": ".typings",
+    "FlextDbtLdifUtilities": ".utilities",
+    "FlextDbtLdifVersion": ".__version__",
+    "__author__": ".__version__",
+    "__author_email__": ".__version__",
+    "__description__": ".__version__",
+    "__license__": ".__version__",
+    "__title__": ".__version__",
+    "__url__": ".__version__",
+    "__version__": ".__version__",
+    "__version_info__": ".__version__",
+    "c": ".constants",
+    "config": "._config",
+    "d": "flext_meltano",
+    "dbt_ldif": ".api",
+    "e": "flext_meltano",
+    "h": "flext_meltano",
+    "m": ".models",
+    "main": ".cli",
+    "p": ".protocols",
+    "r": "flext_meltano",
+    "s": ".base",
+    "settings": "._settings",
+    "t": ".typings",
+    "u": ".utilities",
+    "x": "flext_meltano",
+}
+__all__ = (
     "FlextDbtLdif",
     "FlextDbtLdifConfig",
     "FlextDbtLdifConstants",
@@ -78,46 +114,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextDbtLdif": ".api",
-        "FlextDbtLdifConfig": "._config",
-        "FlextDbtLdifConstants": ".constants",
-        "FlextDbtLdifConstantsBase": ".constants",
-        "FlextDbtLdifModels": ".models",
-        "FlextDbtLdifProtocols": ".protocols",
-        "FlextDbtLdifServiceBase": ".base",
-        "FlextDbtLdifSettings": "._settings",
-        "FlextDbtLdifTypes": ".typings",
-        "FlextDbtLdifUtilities": ".utilities",
-        "FlextDbtLdifVersion": ".__version__",
-        "__author__": ".__version__",
-        "__author_email__": ".__version__",
-        "__description__": ".__version__",
-        "__license__": ".__version__",
-        "__title__": ".__version__",
-        "__url__": ".__version__",
-        "__version_info__": ".__version__",
-        "c": ".constants",
-        "config": "._config",
-        "d": "flext_meltano",
-        "dbt_ldif": ".api",
-        "e": "flext_meltano",
-        "h": "flext_meltano",
-        "m": ".models",
-        "main": ".cli",
-        "p": ".protocols",
-        "r": "flext_meltano",
-        "s": ".base",
-        "settings": "._settings",
-        "t": ".typings",
-        "u": ".utilities",
-        "x": "flext_meltano",
-    },
-    public_exports=__all__,
-)
-
-if not TYPE_CHECKING:
-    from flext_dbt_ldif.__version__ import __version__
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

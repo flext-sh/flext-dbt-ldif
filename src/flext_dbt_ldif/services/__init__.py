@@ -17,19 +17,11 @@ if TYPE_CHECKING:
     from flext_dbt_ldif.services.unified_service import FlextDbtLdifUnifiedService
 
 
-__all__: tuple[str, ...] = (
-    "FlextDbtLdifClient",
-    "FlextDbtLdifService",
-    "FlextDbtLdifUnifiedService",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextDbtLdifClient": ".client",
+    "FlextDbtLdifService": ".service",
+    "FlextDbtLdifUnifiedService": ".unified_service",
+}
+__all__ = ("FlextDbtLdifClient", "FlextDbtLdifService", "FlextDbtLdifUnifiedService")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextDbtLdifClient": ".client",
-        "FlextDbtLdifService": ".service",
-        "FlextDbtLdifUnifiedService": ".unified_service",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
