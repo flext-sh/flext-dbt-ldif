@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 from flext_dbt_ldif import FlextDbtLdifSettings, c, p, r, u
 from flext_dbt_ldif.services import (
@@ -134,7 +134,23 @@ class FlextDbtLdif(
         return self.service.run_data_quality_assessment(ldif_file)
 
 
-dbt_ldif: FlextDbtLdif = FlextDbtLdif.fetch_global()
-"""Shared ``FlextDbtLdif`` facade instance for DBT LDIF workflows."""
+if TYPE_CHECKING:
+    dbt_ldif: FlextDbtLdif
+
+
+def __getattr__(name: str) -> FlextDbtLdif:
+    """Resolve the dbt_ldif singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "dbt_ldif":
+        return FlextDbtLdif.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextDbtLdif", "dbt_ldif"]
