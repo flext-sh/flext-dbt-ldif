@@ -41,7 +41,7 @@ projects that catalog; this guide records the invariants every declared verb kee
 ## Discover commands
 
 ```bash
-make help
+ai-hub run -- make help
 ```
 
 Help is available before provisioning. It lists the operations and named inputs
@@ -131,11 +131,11 @@ make setup
 make gen
 make fmt
 make fix
-make mod
-make build
+ai-hub run -- make mod
+ai-hub run -- make build
 # Exercise the selected public consumer before the final tests.
-make check
-make tests
+ai-hub run -- make check
+ai-hub run -- make tests
 ```
 
 Generation and structural modification each publish the dependent projections required

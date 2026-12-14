@@ -216,8 +216,8 @@ Run configuration propagation and validation from the workspace root:
 ```bash
 make gen
 make gen
-make check
-make tests
+ai-hub run -- make check
+ai-hub run -- make tests
 make gen
 ```
 
