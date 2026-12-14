@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import flext_infra
+
 import flext_dbt_ldif
 import tests
 from tests import c
@@ -31,7 +33,7 @@ class TestsFlextDbtLdifsAndApi:
         tests.tm.that(workflow.ldif_file, eq=str(tmp_path / "f.ldif"))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         (
             "generate_models",
             "run_transformations",
@@ -127,7 +129,8 @@ class TestsFlextDbtLdifsAndApi:
         tests.tm.ok(result)
         tests.tm.that(result.value, is_=flext_dbt_ldif.FlextDbtLdifSettings)
         tests.tm.that(
-            result.value.DbtLdif.min_quality_threshold, eq=tests.u.Tests.approx(0.5)
+            result.value.DbtLdif.min_quality_threshold,
+            eq=flext_infra.FlextInfraTestRunner.nodes.approx(0.5),
         )
 
     @staticmethod

@@ -9,12 +9,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+import flext_infra
+
 import tests
 from flext_dbt_ldif import FlextDbtLdif
-from tests import c, t, u
+from tests import c, t
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def svc(tmp_path: Path) -> FlextDbtLdif.Service:
     """Create a service backed by a real project directory.
 
@@ -25,7 +27,7 @@ def svc(tmp_path: Path) -> FlextDbtLdif.Service:
     return FlextDbtLdif.Service(project_dir=tmp_path)
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def entries() -> Sequence[t.JsonMapping]:
     """Provide a minimal LDIF entry payload accepted by the public API.
 
@@ -163,7 +165,7 @@ class TestsFlextDbtLdifs:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("generate_models", "run_transformations", "expected_models"),
         [(True, False, 2), (False, True, 0), (False, False, 0)],
     )

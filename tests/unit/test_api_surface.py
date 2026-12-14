@@ -13,9 +13,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from flext_dbt_ldif import FlextDbtLdif, FlextDbtLdifSettings, __version__
-from tests import c, u
+from tests import c
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -24,7 +26,7 @@ if TYPE_CHECKING:
 class TestsFlextDbtLdifApiSurface:
     """Behavior contract for the public DBT LDIF API surface."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def client() -> FlextDbtLdif.Client:
         """Client bound to the canonical settings singleton.
@@ -110,7 +112,7 @@ class TestsFlextDbtLdifApiSurface:
         tests.tm.that(result.value.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("model_names", "expected_models"),
         [
             (None, ["stg_ldif_entries", "analytics_ldif_insights"]),

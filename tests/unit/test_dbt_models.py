@@ -9,10 +9,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import flext_dbt_ldif
 import tests
 from flext_dbt_ldif import FlextDbtLdif
-from tests import c, t, u
+from tests import c, t
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,7 +23,7 @@ if TYPE_CHECKING:
 class TestsFlextDbtLdifDbtModels:
     """Public-contract tests for FlextDbtLdif and DbtModel."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def service() -> FlextDbtLdif.UnifiedService:
         """Provide a service instance backed by global settings.
@@ -151,7 +153,7 @@ class TestsFlextDbtLdifDbtModels:
         tests.tm.that(model.sql_content, eq="select 1")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("field", "kwargs"),
         [
             ("name", {"name": "  "}),
@@ -164,7 +166,9 @@ class TestsFlextDbtLdifDbtModels:
         kwargs: Mapping[str, str],
     ) -> None:
         """Blank required fields (t.StrippedStr) fail validation naming the field."""
-        with u.Tests.raises(c.ValidationError) as exc_info:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            c.ValidationError
+        ) as exc_info:
             tests.m.DbtLdif.DbtModel.model_validate({
                 "name": "test_model",
                 "dbt_model_type": c.DbtLdif.DBT_MODEL_TYPE_STAGING,

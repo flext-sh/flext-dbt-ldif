@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import flext_dbt_ldif
 import tests
 
@@ -16,7 +18,7 @@ class TestsFlextDbtLdifCli:
     @staticmethod
     def test_unknown_subcommand_exits_with_failure() -> None:
         """An unsupported dbt subcommand propagates the base failure exit."""
-        with tests.u.Tests.raises(SystemExit) as exit_info:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(SystemExit) as exit_info:
             flext_dbt_ldif.main(["not-a-dbt-command"])
 
         tests.tm.that(exit_info.value.code, eq=1)

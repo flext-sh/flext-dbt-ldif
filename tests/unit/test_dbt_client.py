@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import flext_dbt_ldif
 import tests
 from tests import c, t
@@ -74,7 +76,7 @@ class TestsFlextDbtLdif:
     # ---- validate_ldif_data contract -------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize("entry_count", [1, 3, 10])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("entry_count", [1, 3, 10])
     def test_validation_reports_entry_count_and_passing_status(
         entry_count: int,
     ) -> None:
@@ -89,7 +91,10 @@ class TestsFlextDbtLdif:
         tests.tm.that(data.total_entries, eq=entry_count)
         tests.tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
         tests.tm.that(
-            data.quality_score, eq=tests.u.Tests.approx(c.DbtLdif.DEFAULT_QUALITY_SCORE)
+            data.quality_score,
+            eq=flext_infra.FlextInfraTestRunner.nodes.approx(
+                c.DbtLdif.DEFAULT_QUALITY_SCORE
+            ),
         )
 
     @staticmethod
