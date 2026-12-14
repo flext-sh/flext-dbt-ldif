@@ -8,15 +8,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Self
 
-from flext_dbt_ldif import FlextDbtLdifSettings, c, p, r, u
+import flext_dbt_ldif
+from flext_dbt_ldif import FlextDbtLdifSettings, p
 from flext_dbt_ldif.services import (
     FlextDbtLdifClient,
     FlextDbtLdifService,
     FlextDbtLdifUnifiedService,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class FlextDbtLdif(
@@ -52,7 +55,7 @@ class FlextDbtLdif(
 
     def execute(self) -> p.Result[FlextDbtLdifSettings]:
         """Return the current settings payload for service contracts."""
-        return r[FlextDbtLdifSettings].ok(self._settings)
+        return flext_dbt_ldif.r[FlextDbtLdifSettings].ok(self._settings)
 
     def generate_ldif_models(
         self,
@@ -76,12 +79,16 @@ class FlextDbtLdif(
         """
         parsed = self.service.client.parse_ldif_file(ldif_file)
         if parsed.failure:
-            return r[p.DbtLdif.ModelGenerationResult].from_failure(parsed)
+            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].from_failure(
+                parsed
+            )
         entries_raw = parsed.value
         try:
-            entries = u.json_mapping_sequence_adapter().validate_python(entries_raw)
-        except c.ValidationError:
-            return r[p.DbtLdif.ModelGenerationResult].fail(
+            entries = flext_dbt_ldif.u.json_mapping_sequence_adapter().validate_python(
+                entries_raw
+            )
+        except flext_dbt_ldif.c.ValidationError:
+            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].fail(
                 "Invalid parsed entries payload",
             )
         return self.service.generate_and_write_models(entries, overwrite=overwrite)

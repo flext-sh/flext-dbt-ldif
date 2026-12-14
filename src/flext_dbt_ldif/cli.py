@@ -7,9 +7,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
-from flext_dbt_ldif import FlextDbtLdifServiceBase
+import flext_dbt_ldif
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def main(args: Sequence[str] | None = None) -> int:
@@ -25,7 +28,7 @@ def main(args: Sequence[str] | None = None) -> int:
         Process exit code from the dispatched dbt command.
 
     """
-    return FlextDbtLdifServiceBase().cli_main(args)
+    return flext_dbt_ldif.FlextDbtLdifServiceBase().cli_main(args)
 
 
 __all__: list[str] = ["main"]

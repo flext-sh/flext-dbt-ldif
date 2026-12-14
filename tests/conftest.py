@@ -11,20 +11,20 @@ from pathlib import Path
 
 import pytest
 
+import tests
 from flext_dbt_ldif import FlextDbtLdifSettings
-from tests import c, tf, u
 
 
 @pytest.fixture
 def set_test_environment() -> Generator[None]:
     """Set test environment variables."""
     with (
-        tf().temporary_directory() as temp_dir,
-        u.Tests.env_vars_context({
+        tests.tf().temporary_directory() as temp_dir,
+        tests.u.Tests.env_vars_context({
             "FLEXT_ENV": "test",
             "FLEXT_LOG_LEVEL": "DEBUG",
             "DBT_PROFILES_DIR": temp_dir,
-            "LDIF_TEST_MODE": c.ParserBooleanToken.TRUE,
+            "LDIF_TEST_MODE": tests.c.ParserBooleanToken.TRUE,
         }),
     ):
         yield

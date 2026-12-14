@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from flext_dbt_ldif import c, m, p, r, t, u
-from flext_dbt_ldif.services import FlextDbtLdifClient, FlextDbtLdifUnifiedService
+import flext_dbt_ldif
+from flext_dbt_ldif import p, services, t, u
 
 
 class FlextDbtLdifService:
@@ -40,12 +40,12 @@ class FlextDbtLdifService:
                     derived from the configured LDIF path when omitted.
 
             """
-            self.client = FlextDbtLdifClient.Client(settings)
+            self.client = services.FlextDbtLdifClient.Client(settings)
             resolved_settings = self.client.settings
             self.project_dir = project_dir or Path(
                 resolved_settings.DbtLdif.ldif_file_path or ".",
             )
-            self.model_generator = FlextDbtLdifUnifiedService.UnifiedService(
+            self.model_generator = services.FlextDbtLdifUnifiedService.UnifiedService(
                 settings=resolved_settings,
                 project_dir=self.project_dir,
             )
@@ -73,13 +73,17 @@ class FlextDbtLdifService:
             ]
             staging = self.model_generator.generate_staging_models(staging_payload)
             if staging.failure:
-                return r[p.DbtLdif.ModelGenerationResult].from_failure(staging)
+                return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].from_failure(
+                    staging
+                )
             analytics = self.model_generator.generate_analytics_models(staging.value)
             if analytics.failure:
-                return r[p.DbtLdif.ModelGenerationResult].from_failure(analytics)
+                return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].from_failure(
+                    analytics
+                )
             all_models = [*staging.value, *analytics.value]
-            return r[p.DbtLdif.ModelGenerationResult].ok(
-                m.DbtLdif.ModelGenerationResult(
+            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].ok(
+                flext_dbt_ldif.m.DbtLdif.ModelGenerationResult(
                     models_generated=len(all_models),
                     model_names=[model.name for model in all_models],
                 ),
@@ -101,15 +105,19 @@ class FlextDbtLdifService:
             """
             parse_result = self.client.parse_ldif_file(ldif_file)
             if parse_result.failure:
-                return r[p.DbtLdif.ParseValidationResult].from_failure(parse_result)
+                return flext_dbt_ldif.r[p.DbtLdif.ParseValidationResult].from_failure(
+                    parse_result
+                )
             entries = u.json_mapping_sequence_adapter().validate_python(
                 parse_result.value,
             )
             validation = self.client.validate_ldif_data(entries)
             if validation.failure:
-                return r[p.DbtLdif.ParseValidationResult].from_failure(validation)
-            return r[p.DbtLdif.ParseValidationResult].ok(
-                m.DbtLdif.ParseValidationResult(
+                return flext_dbt_ldif.r[p.DbtLdif.ParseValidationResult].from_failure(
+                    validation
+                )
+            return flext_dbt_ldif.r[p.DbtLdif.ParseValidationResult].ok(
+                flext_dbt_ldif.m.DbtLdif.ParseValidationResult(
                     entry_count=len(entries),
                     quality_score=validation.value.quality_score,
                     validation_status=validation.value.validation_status,
@@ -140,19 +148,25 @@ class FlextDbtLdifService:
             """
             parse_result = self.client.parse_ldif_file(ldif_file)
             if parse_result.failure:
-                return r[p.DbtLdif.WorkflowResult].from_failure(parse_result)
+                return flext_dbt_ldif.r[p.DbtLdif.WorkflowResult].from_failure(
+                    parse_result
+                )
             entries = u.json_mapping_sequence_adapter().validate_python(
                 parse_result.value,
             )
             validation = self.client.validate_ldif_data(entries)
             if validation.failure:
-                return r[p.DbtLdif.WorkflowResult].from_failure(validation)
+                return flext_dbt_ldif.r[p.DbtLdif.WorkflowResult].from_failure(
+                    validation
+                )
             models_generated = 0
             transformation_status = ""
             if generate_models:
                 model_result = self.generate_and_write_models(entries)
                 if model_result.failure:
-                    return r[p.DbtLdif.WorkflowResult].from_failure(model_result)
+                    return flext_dbt_ldif.r[p.DbtLdif.WorkflowResult].from_failure(
+                        model_result
+                    )
                 models_generated = model_result.value.models_generated
             if run_transformations:
                 transform_payload: Sequence[t.JsonMapping] = [
@@ -163,17 +177,19 @@ class FlextDbtLdifService:
                     model_names,
                 )
                 if transform.failure:
-                    return r[p.DbtLdif.WorkflowResult].from_failure(transform)
+                    return flext_dbt_ldif.r[p.DbtLdif.WorkflowResult].from_failure(
+                        transform
+                    )
                 transformation_status = transform.value.status
             FlextDbtLdifService.logger.info("Completed DBT LDIF workflow")
-            return r[p.DbtLdif.WorkflowResult].ok(
-                m.DbtLdif.WorkflowResult(
+            return flext_dbt_ldif.r[p.DbtLdif.WorkflowResult].ok(
+                flext_dbt_ldif.m.DbtLdif.WorkflowResult(
                     ldif_file=str(ldif_file),
                     entry_count=len(entries),
                     validation_status=validation.value.validation_status,
                     models_generated=models_generated,
                     transformation_status=transformation_status,
-                    workflow_status=c.DbtLdif.WORKFLOW_STATUS_COMPLETED,
+                    workflow_status=flext_dbt_ldif.c.DbtLdif.WORKFLOW_STATUS_COMPLETED,
                 ),
             )
 
