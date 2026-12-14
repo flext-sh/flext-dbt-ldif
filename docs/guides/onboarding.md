@@ -43,7 +43,7 @@ complete consumer cutover, and runtime/fixed-point evidence.
 
 ```bash
 make setup
-make help
+ai-hub run -- make help
 ```
 
 The workspace virtual environment and root dispatcher are the only command surface.
@@ -55,8 +55,8 @@ Never enter a member directory to run a parallel tool command.
 make gen
 make fix
 make fmt
-make check
-make tests
+ai-hub run -- make check
+ai-hub run -- make tests
 make gen
 ```
 
@@ -83,7 +83,7 @@ Change the source owner, then regenerate and prove the fixed point:
 
 ```bash
 make gen
-make mod
+ai-hub run -- make mod
 make gen
 make gen
 ```

@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from flext_meltano import FlextMeltanoConfig, m
 
@@ -26,7 +26,23 @@ class FlextDbtLdifConfig(FlextMeltanoConfig):
     ] = m.Meltano.MeltanoNamespace()
 
 
-config: FlextDbtLdifConfig = FlextDbtLdifConfig.fetch_global()
-"""Pre-instantiated frozen config singleton — ``from flext_dbt_ldif import config``."""
+if TYPE_CHECKING:
+    config: FlextDbtLdifConfig
+
+
+def __getattr__(name: str) -> FlextDbtLdifConfig:
+    """Resolve the config singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "config":
+        return FlextDbtLdifConfig.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextDbtLdifConfig", "config"]

@@ -24,7 +24,7 @@ Run the canonical bootstrap and discover the live command grammar:
 
 ```bash
 make setup
-make help
+ai-hub run -- make help
 ```
 
 Use only the root verbs printed by `make help`. Package directories do not own a
@@ -40,13 +40,13 @@ parallel command surface.
 
 ```bash
 make gen
-make mod
+ai-hub run -- make mod
 make gen
 make gen
 make fix
 make fmt
-make check
-make tests
+ai-hub run -- make check
+ai-hub run -- make tests
 make gen
 ```
 

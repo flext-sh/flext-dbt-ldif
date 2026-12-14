@@ -8,15 +8,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
-from flext_dbt_ldif import FlextDbtLdifSettings, c, p, r, u
+import flext_dbt_ldif
+from flext_dbt_ldif import FlextDbtLdifSettings, p
 from flext_dbt_ldif.services import (
     FlextDbtLdifClient,
     FlextDbtLdifService,
     FlextDbtLdifUnifiedService,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class FlextDbtLdif(
@@ -52,7 +55,7 @@ class FlextDbtLdif(
 
     def execute(self) -> p.Result[FlextDbtLdifSettings]:
         """Return the current settings payload for service contracts."""
-        return r[FlextDbtLdifSettings].ok(self._settings)
+        return flext_dbt_ldif.r[FlextDbtLdifSettings].ok(self._settings)
 
     def generate_ldif_models(
         self,
@@ -76,12 +79,16 @@ class FlextDbtLdif(
         """
         parsed = self.service.client.parse_ldif_file(ldif_file)
         if parsed.failure:
-            return r[p.DbtLdif.ModelGenerationResult].from_failure(parsed)
+            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].from_failure(
+                parsed
+            )
         entries_raw = parsed.value
         try:
-            entries = u.json_mapping_sequence_adapter().validate_python(entries_raw)
-        except c.ValidationError:
-            return r[p.DbtLdif.ModelGenerationResult].fail(
+            entries = flext_dbt_ldif.u.json_mapping_sequence_adapter().validate_python(
+                entries_raw
+            )
+        except flext_dbt_ldif.c.ValidationError:
+            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].fail(
                 "Invalid parsed entries payload",
             )
         return self.service.generate_and_write_models(entries, overwrite=overwrite)
@@ -134,7 +141,23 @@ class FlextDbtLdif(
         return self.service.run_data_quality_assessment(ldif_file)
 
 
-dbt_ldif: FlextDbtLdif = FlextDbtLdif.fetch_global()
-"""Shared ``FlextDbtLdif`` facade instance for DBT LDIF workflows."""
+if TYPE_CHECKING:
+    dbt_ldif: FlextDbtLdif
+
+
+def __getattr__(name: str) -> FlextDbtLdif:
+    """Resolve the dbt_ldif singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "dbt_ldif":
+        return FlextDbtLdif.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextDbtLdif", "dbt_ldif"]

@@ -22,7 +22,7 @@ non-zero exit as the causal evidence.
 ## Establish the command surface
 
 ```bash
-make help
+ai-hub run -- make help
 ```
 
 Use the exact declared root verb. Do not invoke an underlying linter, type checker, test
@@ -44,13 +44,13 @@ After correcting the source, use only the applicable canonical verbs:
 
 ```bash
 make gen
-make mod
+ai-hub run -- make mod
 make gen
 make gen
 make fix
 make fmt
-make check
-make tests
+ai-hub run -- make check
+ai-hub run -- make tests
 make gen
 ```
 

@@ -87,7 +87,7 @@ unchecked mapping, cast, or alternate model to satisfy the checker.
 Run tests only through the dispatcher at the workspace root:
 
 ```bash
-make tests
+ai-hub run -- make tests
 ```
 
 `make tests` discovers the complete applicable inventory and executes native
@@ -114,7 +114,7 @@ repair the inventory owner if a legitimate native consumer requires another shap
 For an explicitly requested complete execution, use:
 
 ```bash
-make tests-full
+ai-hub run -- make tests-full
 ```
 
 `make tests-full` executes the complete applicable population once, without
@@ -176,7 +176,7 @@ lint, type, coverage, or post-merge proof.
 Run the complete verification gate through the same dispatcher:
 
 ```bash
-make check
+ai-hub run -- make check
 ```
 
 The checker evaluates the current declared repository. An omitted project selection

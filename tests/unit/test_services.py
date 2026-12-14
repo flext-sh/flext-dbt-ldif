@@ -9,11 +9,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+import flext_infra
+
+import tests
 from flext_dbt_ldif import FlextDbtLdif
-from tests import c, t, tm, u
+from tests import c, t
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def svc(tmp_path: Path) -> FlextDbtLdif.Service:
     """Create a service backed by a real project directory.
 
@@ -24,7 +27,7 @@ def svc(tmp_path: Path) -> FlextDbtLdif.Service:
     return FlextDbtLdif.Service(project_dir=tmp_path)
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def entries() -> Sequence[t.JsonMapping]:
     """Provide a minimal LDIF entry payload accepted by the public API.
 
@@ -52,12 +55,12 @@ class TestsFlextDbtLdifs:
 
         result = svc.run_data_quality_assessment(target)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data, none=False)
-        tm.that(data.entry_count, eq=1)
-        tm.that(data.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
-        tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
+        tests.tm.that(data, none=False)
+        tests.tm.that(data.entry_count, eq=1)
+        tests.tm.that(data.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
+        tests.tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
 
     @staticmethod
     def test_parse_and_validate_ldif_returns_quality_metrics(
@@ -67,11 +70,11 @@ class TestsFlextDbtLdifs:
         """A valid LDIF path yields a passed validation with a quality score."""
         result = svc.parse_and_validate_ldif(tmp_path / "f.ldif")
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.entry_count, eq=1)
-        tm.that(data.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
-        tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
+        tests.tm.that(data.entry_count, eq=1)
+        tests.tm.that(data.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
+        tests.tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
 
     @staticmethod
     def test_parse_and_validate_ldif_is_idempotent(
@@ -84,9 +87,9 @@ class TestsFlextDbtLdifs:
         first = svc.parse_and_validate_ldif(target)
         second = svc.parse_and_validate_ldif(target)
 
-        tm.ok(first)
-        tm.ok(second)
-        tm.that(first.unwrap().model_dump(), eq=second.unwrap().model_dump())
+        tests.tm.ok(first)
+        tests.tm.ok(second)
+        tests.tm.that(first.unwrap().model_dump(), eq=second.unwrap().model_dump())
 
     @staticmethod
     def test_parse_and_validate_ldif_empty_path_fails(
@@ -95,8 +98,8 @@ class TestsFlextDbtLdifs:
         """An empty path surfaces a required-path failure via the result channel."""
         result = svc.parse_and_validate_ldif("")
 
-        error = tm.fail(result)
-        tm.that(error.lower(), has="required")
+        error = tests.tm.fail(result)
+        tests.tm.that(error.lower(), has="required")
 
     @staticmethod
     def test_run_data_quality_assessment_equals_parse_and_validate(
@@ -109,9 +112,9 @@ class TestsFlextDbtLdifs:
         assessed = svc.run_data_quality_assessment(target)
         parsed = svc.parse_and_validate_ldif(target)
 
-        tm.ok(assessed)
-        tm.ok(parsed)
-        tm.that(assessed.unwrap().model_dump(), eq=parsed.unwrap().model_dump())
+        tests.tm.ok(assessed)
+        tests.tm.ok(parsed)
+        tests.tm.that(assessed.unwrap().model_dump(), eq=parsed.unwrap().model_dump())
 
     @staticmethod
     def test_generate_and_write_models_produces_staging_and_analytics(
@@ -121,11 +124,11 @@ class TestsFlextDbtLdifs:
         """Model generation yields one staging and one analytics model."""
         result = svc.generate_and_write_models(entries)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.models_generated, eq=2)
-        tm.that(data.model_names, has=c.DbtLdif.STAGING_MODEL_NAME)
-        tm.that(data.model_names, has=c.DbtLdif.ANALYTICS_MODEL_NAME)
+        tests.tm.that(data.models_generated, eq=2)
+        tests.tm.that(data.model_names, has=c.DbtLdif.STAGING_MODEL_NAME)
+        tests.tm.that(data.model_names, has=c.DbtLdif.ANALYTICS_MODEL_NAME)
 
     @staticmethod
     def test_generate_and_write_models_empty_entries_yields_no_models(
@@ -134,10 +137,10 @@ class TestsFlextDbtLdifs:
         """No entries produce an empty, well-formed generation result."""
         result = svc.generate_and_write_models([])
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.models_generated, eq=0)
-        tm.that(data.model_names, eq=[])
+        tests.tm.that(data.models_generated, eq=0)
+        tests.tm.that(data.model_names, eq=[])
 
     @staticmethod
     def test_run_complete_workflow_all_stages_completes(
@@ -151,16 +154,18 @@ class TestsFlextDbtLdifs:
             run_transformations=True,
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.workflow_status, eq=c.DbtLdif.WORKFLOW_STATUS_COMPLETED)
-        tm.that(data.entry_count, eq=1)
-        tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
-        tm.that(data.models_generated, eq=2)
-        tm.that(data.transformation_status, eq=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS)
+        tests.tm.that(data.workflow_status, eq=c.DbtLdif.WORKFLOW_STATUS_COMPLETED)
+        tests.tm.that(data.entry_count, eq=1)
+        tests.tm.that(data.validation_status, eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
+        tests.tm.that(data.models_generated, eq=2)
+        tests.tm.that(
+            data.transformation_status, eq=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS
+        )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("generate_models", "run_transformations", "expected_models"),
         [(True, False, 2), (False, True, 0), (False, False, 0)],
     )
@@ -179,14 +184,14 @@ class TestsFlextDbtLdifs:
             run_transformations=run_transformations,
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.workflow_status, eq=c.DbtLdif.WORKFLOW_STATUS_COMPLETED)
-        tm.that(data.models_generated, eq=expected_models)
+        tests.tm.that(data.workflow_status, eq=c.DbtLdif.WORKFLOW_STATUS_COMPLETED)
+        tests.tm.that(data.models_generated, eq=expected_models)
         expected_status = (
             c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS if run_transformations else ""
         )
-        tm.that(data.transformation_status, eq=expected_status)
+        tests.tm.that(data.transformation_status, eq=expected_status)
 
     @staticmethod
     def test_run_complete_workflow_records_source_file(
@@ -198,5 +203,5 @@ class TestsFlextDbtLdifs:
 
         result = svc.run_complete_workflow(target)
 
-        tm.ok(result)
-        tm.that(result.unwrap().ldif_file, eq=str(target))
+        tests.tm.ok(result)
+        tests.tm.that(result.unwrap().ldif_file, eq=str(target))

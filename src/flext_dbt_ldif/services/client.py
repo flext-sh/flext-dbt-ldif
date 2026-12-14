@@ -7,11 +7,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 # NOTE (multi-agent): mro-rn88 — import settings singleton (same family as base.py fix).
-from flext_dbt_ldif import FlextDbtLdifSettings, c, m, p, r, t
+import flext_dbt_ldif
+from flext_dbt_ldif import FlextDbtLdifSettings, p, t
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -72,9 +76,14 @@ class FlextDbtLdifClient:
                 else self.settings.DbtLdif.ldif_file_path
             )
             if not selected_path:
-                return r[list[t.JsonMapping]].fail("LDIF file path is required")
-            return r[list[t.JsonMapping]].ok([
-                {"dn": c.DbtLdif.SAMPLE_LDIF_DN, "source": selected_path},
+                return flext_dbt_ldif.r[list[t.JsonMapping]].fail(
+                    "LDIF file path is required"
+                )
+            return flext_dbt_ldif.r[list[t.JsonMapping]].ok([
+                {
+                    "dn": flext_dbt_ldif.c.DbtLdif.SAMPLE_LDIF_DN,
+                    "source": selected_path,
+                },
             ])
 
         @staticmethod
@@ -94,14 +103,14 @@ class FlextDbtLdifClient:
 
             """
             selected_models = model_names or [
-                c.DbtLdif.STAGING_MODEL_NAME,
-                c.DbtLdif.ANALYTICS_MODEL_NAME,
+                flext_dbt_ldif.c.DbtLdif.STAGING_MODEL_NAME,
+                flext_dbt_ldif.c.DbtLdif.ANALYTICS_MODEL_NAME,
             ]
-            return r[p.DbtLdif.DbtTransformationResult].ok(
-                m.DbtLdif.DbtTransformationResult(
+            return flext_dbt_ldif.r[p.DbtLdif.DbtTransformationResult].ok(
+                flext_dbt_ldif.m.DbtLdif.DbtTransformationResult(
                     records=len(entries),
                     models=selected_models,
-                    status=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS,
+                    status=flext_dbt_ldif.c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS,
                 ),
             )
 
@@ -121,19 +130,21 @@ class FlextDbtLdifClient:
             """
             total_entries = len(entries)
             if total_entries == 0:
-                return r[p.DbtLdif.LdifValidationResult].fail("No LDIF entries found")
+                return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].fail(
+                    "No LDIF entries found"
+                )
             if (
                 self.settings.DbtLdif.min_quality_threshold
-                > c.DbtLdif.DEFAULT_QUALITY_SCORE
+                > flext_dbt_ldif.c.DbtLdif.DEFAULT_QUALITY_SCORE
             ):
-                return r[p.DbtLdif.LdifValidationResult].fail(
+                return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].fail(
                     "Quality threshold not met",
                 )
-            return r[p.DbtLdif.LdifValidationResult].ok(
-                m.DbtLdif.LdifValidationResult(
+            return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].ok(
+                flext_dbt_ldif.m.DbtLdif.LdifValidationResult(
                     total_entries=total_entries,
-                    quality_score=c.DbtLdif.DEFAULT_QUALITY_SCORE,
-                    validation_status=c.DbtLdif.VALIDATION_STATUS_PASSED,
+                    quality_score=flext_dbt_ldif.c.DbtLdif.DEFAULT_QUALITY_SCORE,
+                    validation_status=flext_dbt_ldif.c.DbtLdif.VALIDATION_STATUS_PASSED,
                 ),
             )
 
