@@ -27,8 +27,8 @@ This section is generated from public exports and real docstrings.
 
 ## Surface Summary
 
-- Primary facades: `FlextDbtLdif`, `FlextDbtLdifConfig`, `FlextDbtLdifConstants`,
-  `FlextDbtLdifConstantsBase`, `FlextDbtLdifModels`, `FlextDbtLdifProtocols` (+5 more)
+- Primary facades: `FlextDbtLdifVersion`, `FlextDbtLdifConfig`, `FlextDbtLdifSettings`,
+  `FlextDbtLdif`, `FlextDbtLdifServiceBase`, `FlextDbtLdifConstants` (+5 more)
 - Generated module pages: `8`
 
 Back to [project docs](../index.md).
