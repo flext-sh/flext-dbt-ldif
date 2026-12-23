@@ -141,8 +141,8 @@ class FlextDbtLdif(
         return self.service.run_data_quality_assessment(ldif_file)
 
 
-if TYPE_CHECKING:
-    dbt_ldif: FlextDbtLdif
+dbt_ldif: FlextDbtLdif
+"""The process-wide dbt_ldif facade singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextDbtLdif:
