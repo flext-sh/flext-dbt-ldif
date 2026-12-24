@@ -12,8 +12,7 @@ from typing import TYPE_CHECKING, Annotated, override
 
 from flext_meltano import FlextMeltanoDbtServiceBase
 
-import flext_dbt_ldif
-from flext_dbt_ldif import c, m, p, s, t
+from flext_dbt_ldif import c, m, p, r, s, t
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -72,7 +71,7 @@ class FlextDbtLdifUnifiedService:
                 "project_dir": str(self.project_dir),
                 "status": c.DbtLdif.WORKFLOW_STATUS_READY,
             }
-            return flext_dbt_ldif.r[t.JsonMapping].ok(payload)
+            return r[t.JsonMapping].ok(payload)
 
         @staticmethod
         def generate_analytics_models(
@@ -90,7 +89,7 @@ class FlextDbtLdifUnifiedService:
 
             """
             if not staging_models:
-                return flext_dbt_ldif.r[list[p.DbtLdif.DbtModel]].ok([])
+                return r[list[p.DbtLdif.DbtModel]].ok([])
             analytics = m.DbtLdif.DbtModel(
                 name=c.DbtLdif.ANALYTICS_MODEL_NAME,
                 dbt_model_type=c.DbtLdif.DBT_MODEL_TYPE_ANALYTICS,
@@ -101,7 +100,7 @@ class FlextDbtLdifUnifiedService:
                 columns=[],
                 dependencies=[c.DbtLdif.STAGING_MODEL_NAME],
             )
-            return flext_dbt_ldif.r[list[p.DbtLdif.DbtModel]].ok([analytics])
+            return r[list[p.DbtLdif.DbtModel]].ok([analytics])
 
         @staticmethod
         def generate_staging_models(
@@ -119,7 +118,7 @@ class FlextDbtLdifUnifiedService:
 
             """
             if not entries:
-                return flext_dbt_ldif.r[list[p.DbtLdif.DbtModel]].ok([])
+                return r[list[p.DbtLdif.DbtModel]].ok([])
             model = m.DbtLdif.DbtModel(
                 name=c.DbtLdif.STAGING_MODEL_NAME,
                 dbt_model_type=c.DbtLdif.DBT_MODEL_TYPE_STAGING,
@@ -130,7 +129,7 @@ class FlextDbtLdifUnifiedService:
                 columns=[],
                 dependencies=[],
             )
-            return flext_dbt_ldif.r[list[p.DbtLdif.DbtModel]].ok([model])
+            return r[list[p.DbtLdif.DbtModel]].ok([model])
 
 
 __all__: list[str] = ["FlextDbtLdifUnifiedService"]

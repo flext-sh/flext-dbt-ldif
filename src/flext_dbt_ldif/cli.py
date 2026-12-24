@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_dbt_ldif
+from flext_dbt_ldif import FlextDbtLdifServiceBase
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -28,7 +28,7 @@ def main(args: Sequence[str] | None = None) -> int:
         Process exit code from the dispatched dbt command.
 
     """
-    return flext_dbt_ldif.FlextDbtLdifServiceBase().cli_main(args)
+    return FlextDbtLdifServiceBase().cli_main(args)
 
 
 __all__: list[str] = ["main"]

@@ -15,11 +15,7 @@ if TYPE_CHECKING:
     from flext_dbt_ldif._protocols.dbt import FlextDbtLdifProtocolsDbt
 
 
-__all__: tuple[str, ...] = ("FlextDbtLdifProtocolsDbt",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {"FlextDbtLdifProtocolsDbt": ".dbt"}
+__all__ = ("FlextDbtLdifProtocolsDbt",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextDbtLdifProtocolsDbt": ".dbt"},
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

@@ -13,11 +13,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from flext_dbt_ldif import FlextDbtLdif, FlextDbtLdifSettings, __version__
-from tests import c
+from flext_dbt_ldif import __version__
+from tests import FlextDbtLdif, FlextDbtLdifSettings, c, tm
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -26,7 +25,7 @@ if TYPE_CHECKING:
 class TestsFlextDbtLdifApiSurface:
     """Behavior contract for the public DBT LDIF API surface."""
 
-    @flext_infra.FlextInfraTestRunner.nodes.fixture
+    @FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def client() -> FlextDbtLdif.Client:
         """Client bound to the canonical settings singleton.
@@ -40,8 +39,8 @@ class TestsFlextDbtLdifApiSurface:
     @staticmethod
     def test_version_is_nonempty_string() -> None:
         """The package advertises a non-empty version string."""
-        tests.tm.that(__version__, is_=str)
-        tests.tm.that(__version__, truth=True)
+        tm.that(__version__, is_=str)
+        tm.that(__version__, truth=True)
 
     @staticmethod
     def test_parse_prefers_explicit_path_over_settings() -> None:
@@ -51,13 +50,13 @@ class TestsFlextDbtLdifApiSurface:
         )
         result = client.parse_ldif_file("/data/other.ldif")
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value[0]["source"], eq="/data/other.ldif")
+        tm.ok(result)
+        tm.that(result.value[0]["source"], eq="/data/other.ldif")
 
         result = client.parse_ldif_file()
 
-        tests.tm.fail(result)
-        tests.tm.that(result.error, eq="LDIF file path is required")
+        tm.fail(result)
+        tm.that(result.error, eq="LDIF file path is required")
 
     @staticmethod
     def test_validate_reports_quality_for_populated_entries(
@@ -68,8 +67,8 @@ class TestsFlextDbtLdifApiSurface:
             {"dn": c.DbtLdif.SAMPLE_LDIF_DN, "source": "x"},
         ])
 
-        tests.tm.ok(result)
-        tests.tm.that(
+        tm.ok(result)
+        tm.that(
             result.value.model_dump(),
             eq={
                 "total_entries": 1,
@@ -83,8 +82,8 @@ class TestsFlextDbtLdifApiSurface:
         """Validation of an empty payload is a failure, not an empty success."""
         result = client.validate_ldif_data([])
 
-        tests.tm.fail(result)
-        tests.tm.that(result.error, eq="No LDIF entries found")
+        tm.fail(result)
+        tm.that(result.error, eq="No LDIF entries found")
 
     @staticmethod
     def test_validate_passes_at_maximum_threshold_boundary(
@@ -108,11 +107,11 @@ class TestsFlextDbtLdifApiSurface:
 
         result = client.validate_ldif_data([{"dn": "cn=a"}])
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
+        tm.ok(result)
+        tm.that(result.value.quality_score, eq=c.DbtLdif.DEFAULT_QUALITY_SCORE)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("model_names", "expected_models"),
         [
             (None, ["stg_ldif_entries", "analytics_ldif_insights"]),
@@ -130,11 +129,11 @@ class TestsFlextDbtLdifApiSurface:
 
         result = client.transform_with_dbt(entries, model_names)
 
-        tests.tm.ok(result)
+        tm.ok(result)
         payload = result.value
-        tests.tm.that(payload.records, eq=len(entries))
-        tests.tm.that(list(payload.models), eq=expected_models)
-        tests.tm.that(payload.status, eq=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS)
+        tm.that(payload.records, eq=len(entries))
+        tm.that(list(payload.models), eq=expected_models)
+        tm.that(payload.status, eq=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS)
 
     @staticmethod
     def test_service_parse_and_validate_reports_entry_count(
@@ -146,8 +145,8 @@ class TestsFlextDbtLdifApiSurface:
 
         result = service.parse_and_validate_ldif(tmp_path / "sample.ldif")
 
-        tests.tm.ok(result)
-        tests.tm.that(
+        tm.ok(result)
+        tm.that(
             result.value.model_dump(),
             eq={
                 "entry_count": 1,
@@ -163,8 +162,8 @@ class TestsFlextDbtLdifApiSurface:
 
         result = facade.execute()
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value, is_=FlextDbtLdifSettings)
+        tm.ok(result)
+        tm.that(result.value, is_=FlextDbtLdifSettings)
 
     @staticmethod
     def test_facade_service_is_bound_workflow_service(
@@ -176,13 +175,13 @@ class TestsFlextDbtLdifApiSurface:
 
         result = facade.service.parse_and_validate_ldif(tmp_path / "sample.ldif")
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value.entry_count, eq=1)
+        tm.ok(result)
+        tm.that(result.value.entry_count, eq=1)
 
     @staticmethod
     def test_fetch_global_is_shared_singleton() -> None:
         """``fetch_global`` returns the same shared facade each call."""
-        tests.tm.that(FlextDbtLdif.fetch_global() is FlextDbtLdif.fetch_global())
+        tm.that(FlextDbtLdif.fetch_global() is FlextDbtLdif.fetch_global())
 
     @staticmethod
     def test_process_ldif_file_runs_end_to_end_workflow(
@@ -194,9 +193,7 @@ class TestsFlextDbtLdifApiSurface:
 
         result = facade.process_ldif_file(tmp_path / "sample.ldif")
 
-        tests.tm.ok(result)
+        tm.ok(result)
         payload = result.value.model_dump()
-        tests.tm.that(payload["entry_count"], eq=1)
-        tests.tm.that(
-            payload["validation_status"], eq=c.DbtLdif.VALIDATION_STATUS_PASSED
-        )
+        tm.that(payload["entry_count"], eq=1)
+        tm.that(payload["validation_status"], eq=c.DbtLdif.VALIDATION_STATUS_PASSED)
