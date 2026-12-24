@@ -10,8 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar, Self
 
-import flext_dbt_ldif
-from flext_dbt_ldif import FlextDbtLdifSettings, p
+from flext_dbt_ldif import FlextDbtLdifSettings, c, p, r, u
 from flext_dbt_ldif.services import (
     FlextDbtLdifClient,
     FlextDbtLdifService,
@@ -55,7 +54,7 @@ class FlextDbtLdif(
 
     def execute(self) -> p.Result[FlextDbtLdifSettings]:
         """Return the current settings payload for service contracts."""
-        return flext_dbt_ldif.r[FlextDbtLdifSettings].ok(self._settings)
+        return r[FlextDbtLdifSettings].ok(self._settings)
 
     def generate_ldif_models(
         self,
@@ -79,16 +78,12 @@ class FlextDbtLdif(
         """
         parsed = self.service.client.parse_ldif_file(ldif_file)
         if parsed.failure:
-            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].from_failure(
-                parsed
-            )
+            return r[p.DbtLdif.ModelGenerationResult].from_failure(parsed)
         entries_raw = parsed.value
         try:
-            entries = flext_dbt_ldif.u.json_mapping_sequence_adapter().validate_python(
-                entries_raw
-            )
-        except flext_dbt_ldif.c.ValidationError:
-            return flext_dbt_ldif.r[p.DbtLdif.ModelGenerationResult].fail(
+            entries = u.json_mapping_sequence_adapter().validate_python(entries_raw)
+        except c.ValidationError:
+            return r[p.DbtLdif.ModelGenerationResult].fail(
                 "Invalid parsed entries payload",
             )
         return self.service.generate_and_write_models(entries, overwrite=overwrite)

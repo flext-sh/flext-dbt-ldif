@@ -26,15 +26,12 @@ if TYPE_CHECKING:
         __version_info__,
     )
     from flext_dbt_ldif._config import FlextDbtLdifConfig, config
+    from flext_dbt_ldif._constants import FlextDbtLdifConstantsBase
     from flext_dbt_ldif._settings import FlextDbtLdifSettings, settings
     from flext_dbt_ldif.api import FlextDbtLdif, dbt_ldif
     from flext_dbt_ldif.base import FlextDbtLdifServiceBase, s
     from flext_dbt_ldif.cli import main
-    from flext_dbt_ldif.constants import (
-        FlextDbtLdifConstants,
-        FlextDbtLdifConstantsBase,
-        c,
-    )
+    from flext_dbt_ldif.constants import FlextDbtLdifConstants, c
     from flext_dbt_ldif.models import FlextDbtLdifModels, m
     from flext_dbt_ldif.protocols import FlextDbtLdifProtocols, p
     from flext_dbt_ldif.typings import FlextDbtLdifTypes, t
@@ -45,7 +42,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextDbtLdif": ".api",
     "FlextDbtLdifConfig": "._config",
     "FlextDbtLdifConstants": ".constants",
-    "FlextDbtLdifConstantsBase": ".constants",
+    "FlextDbtLdifConstantsBase": "._constants",
     "FlextDbtLdifModels": ".models",
     "FlextDbtLdifProtocols": ".protocols",
     "FlextDbtLdifServiceBase": ".base",

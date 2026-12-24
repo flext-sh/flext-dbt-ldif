@@ -14,8 +14,7 @@ from typing import Annotated, override
 
 from flext_meltano import FlextMeltanoDbtServiceBase
 
-import flext_dbt_ldif
-from flext_dbt_ldif import FlextDbtLdifSettings, m, p, t
+from flext_dbt_ldif import FlextDbtLdifSettings, m, p, settings, t
 
 
 class FlextDbtLdifServiceBase(FlextMeltanoDbtServiceBase):
@@ -35,7 +34,7 @@ class FlextDbtLdifServiceBase(FlextMeltanoDbtServiceBase):
     @override
     def settings(self) -> FlextDbtLdifSettings:
         """The typed dbt-ldif settings namespace."""
-        return flext_dbt_ldif.settings
+        return settings
 
     @property
     @override

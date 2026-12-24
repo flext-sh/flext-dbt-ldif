@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from flext_dbt_ldif import FlextDbtLdifSettings, c, m, p, r, t
+
 # NOTE (multi-agent): mro-rn88 — import settings singleton (same family as base.py fix).
-import flext_dbt_ldif
-from flext_dbt_ldif import FlextDbtLdifSettings, p, t
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -76,12 +76,10 @@ class FlextDbtLdifClient:
                 else self.settings.DbtLdif.ldif_file_path
             )
             if not selected_path:
-                return flext_dbt_ldif.r[list[t.JsonMapping]].fail(
-                    "LDIF file path is required"
-                )
-            return flext_dbt_ldif.r[list[t.JsonMapping]].ok([
+                return r[list[t.JsonMapping]].fail("LDIF file path is required")
+            return r[list[t.JsonMapping]].ok([
                 {
-                    "dn": flext_dbt_ldif.c.DbtLdif.SAMPLE_LDIF_DN,
+                    "dn": c.DbtLdif.SAMPLE_LDIF_DN,
                     "source": selected_path,
                 },
             ])
@@ -103,14 +101,14 @@ class FlextDbtLdifClient:
 
             """
             selected_models = model_names or [
-                flext_dbt_ldif.c.DbtLdif.STAGING_MODEL_NAME,
-                flext_dbt_ldif.c.DbtLdif.ANALYTICS_MODEL_NAME,
+                c.DbtLdif.STAGING_MODEL_NAME,
+                c.DbtLdif.ANALYTICS_MODEL_NAME,
             ]
-            return flext_dbt_ldif.r[p.DbtLdif.DbtTransformationResult].ok(
-                flext_dbt_ldif.m.DbtLdif.DbtTransformationResult(
+            return r[p.DbtLdif.DbtTransformationResult].ok(
+                m.DbtLdif.DbtTransformationResult(
                     records=len(entries),
                     models=selected_models,
-                    status=flext_dbt_ldif.c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS,
+                    status=c.DbtLdif.TRANSFORMATION_STATUS_SUCCESS,
                 ),
             )
 
@@ -130,21 +128,19 @@ class FlextDbtLdifClient:
             """
             total_entries = len(entries)
             if total_entries == 0:
-                return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].fail(
-                    "No LDIF entries found"
-                )
+                return r[p.DbtLdif.LdifValidationResult].fail("No LDIF entries found")
             if (
                 self.settings.DbtLdif.min_quality_threshold
-                > flext_dbt_ldif.c.DbtLdif.DEFAULT_QUALITY_SCORE
+                > c.DbtLdif.DEFAULT_QUALITY_SCORE
             ):
-                return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].fail(
+                return r[p.DbtLdif.LdifValidationResult].fail(
                     "Quality threshold not met",
                 )
-            return flext_dbt_ldif.r[p.DbtLdif.LdifValidationResult].ok(
-                flext_dbt_ldif.m.DbtLdif.LdifValidationResult(
+            return r[p.DbtLdif.LdifValidationResult].ok(
+                m.DbtLdif.LdifValidationResult(
                     total_entries=total_entries,
-                    quality_score=flext_dbt_ldif.c.DbtLdif.DEFAULT_QUALITY_SCORE,
-                    validation_status=flext_dbt_ldif.c.DbtLdif.VALIDATION_STATUS_PASSED,
+                    quality_score=c.DbtLdif.DEFAULT_QUALITY_SCORE,
+                    validation_status=c.DbtLdif.VALIDATION_STATUS_PASSED,
                 ),
             )
 

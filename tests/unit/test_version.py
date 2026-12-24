@@ -9,9 +9,8 @@ from __future__ import annotations
 
 from packaging.version import Version
 
-import flext_dbt_ldif
-import tests
-from flext_dbt_ldif import __version__
+from flext_dbt_ldif import __version__, __version_info__
+from tests import tm
 
 
 class TestsFlextDbtLdifVersion:
@@ -20,29 +19,24 @@ class TestsFlextDbtLdifVersion:
     @staticmethod
     def test_version_is_non_empty_string() -> None:
         """`__version__` is exposed as a non-empty string."""
-        tests.tm.that(__version__, is_=str)
-        tests.tm.that(__version__, truth=True)
+        tm.that(__version__, is_=str)
+        tm.that(__version__, truth=True)
 
     @staticmethod
     def test_version_info_is_release_triple() -> None:
         """`__version_info__` is exposed as a three-integer release tuple."""
-        tests.tm.that(flext_dbt_ldif.__version_info__, is_=tuple)
-        tests.tm.that(len(flext_dbt_ldif.__version_info__), eq=3)
-        tests.tm.that(
-            all(
-                isinstance(component, int)
-                for component in flext_dbt_ldif.__version_info__
-            )
-        )
+        tm.that(__version_info__, is_=tuple)
+        tm.that(len(__version_info__), eq=3)
+        tm.that(all(isinstance(component, int) for component in __version_info__))
 
     @staticmethod
     def test_version_info_derives_from_version_string() -> None:
         """`__version_info__` is the exact PEP 440 release triple."""
-        tests.tm.that(flext_dbt_ldif.__version_info__, eq=Version(__version__).release)
+        tm.that(__version_info__, eq=Version(__version__).release)
 
     @staticmethod
     def test_version_info_leading_component_is_numeric() -> None:
         """The leading version component is a non-negative integer (major)."""
-        major = flext_dbt_ldif.__version_info__[0]
-        tests.tm.that(major, is_=int)
-        tests.tm.that(major, gte=0)
+        major = __version_info__[0]
+        tm.that(major, is_=int)
+        tm.that(major, gte=0)
