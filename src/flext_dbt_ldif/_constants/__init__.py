@@ -15,11 +15,7 @@ if TYPE_CHECKING:
     from flext_dbt_ldif._constants.base import FlextDbtLdifConstantsBase
 
 
-__all__: tuple[str, ...] = ("FlextDbtLdifConstantsBase",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {"FlextDbtLdifConstantsBase": ".base"}
+__all__ = ("FlextDbtLdifConstantsBase",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextDbtLdifConstantsBase": ".base"},
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
